@@ -1,0 +1,52 @@
+package com.afterburner.bench;
+
+import com.afterburner.Afterburner;
+import com.afterburner.Features;
+import com.afterburner.Platform;
+import net.minecraftforge.fml.ModList;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+public final class Reports {
+	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+
+	private Reports() {
+	}
+
+	public static String f1(double v) {
+		return String.format(Locale.ROOT, "%.1f", v);
+	}
+
+	public static String f2(double v) {
+		return String.format(Locale.ROOT, "%.2f", v);
+	}
+
+	public static String f0(double v) {
+		return String.format(Locale.ROOT, "%,.0f", v);
+	}
+
+	public static String write(String prefix, List<String> lines) {
+		Path game = Platform.gameDir();
+		Path file = game.resolve("afterburner").resolve("benchmarks")
+				.resolve(prefix + "-" + LocalDateTime.now().format(STAMP) + ".txt");
+		try {
+			Files.createDirectories(file.getParent());
+			Files.write(file, lines);
+			return game.relativize(file).toString().replace('\\', '/');
+		} catch (IOException e) {
+			Afterburner.LOGGER.warn("Couldn't save the benchmark to {}", file, e);
+			return null;
+		}
+	}
+
+	public static String modsLine() {
+		return "Mods: " + ModList.get().size() + " loaded, Sodium " + (Platform.isModLoaded("sodium") ? "yes" : "no")
+				+ ", Lithium " + (Platform.isModLoaded("lithium") ? "yes" : "no") + ". Afterburner: " + Features.summary();
+	}
+}
