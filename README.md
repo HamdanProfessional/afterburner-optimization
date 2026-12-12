@@ -1,10 +1,8 @@
 # Afterburner
 
-A performance mod for Minecraft 26.3 on NeoForge: chunk rendering, lighting, world generation, server ticks and memory.
+A performance mod for Minecraft: chunk rendering, lighting, world generation, server ticks and memory.
 
-Every optimization can be switched off in Options > Video Settings > Afterburner or in `config/afterburner.properties`.
-The parts that overlap with another mod (Sodium, Embeddium, Lithium, FerriteCore, C2ME and others) step aside when that
-mod is installed.
+This branch is Afterburner 0.4.7 for Minecraft 26.3 on NeoForge. Each Minecraft version and loader has its own branch; see *Versions* below.
 
 Download: [Modrinth](https://modrinth.com/mod/afterburner-optimized)
 
@@ -16,12 +14,29 @@ Needs JDK 25.
 ./gradlew build
 ```
 
-The mod is `build/libs/afterburner-<version>.jar`.
+The mod jar ends up in `build/libs/`.
 
 ## Where things are
 
-- `src/main/java/com/afterburner`: the mod. `Features.java` lists every optimization.
-- `src/main/java/com/afterburner/labs`: the experimental parts (shader pack loader, upscaling, far terrain).
+- `src/main/java`: the mod.
+- `src/main/java/com/afterburner/labs`: the experimental parts.
+- `src/main/java/com/afterburner/Features.java` lists every optimization.
+
+## Versions
+
+| Minecraft | Fabric | Forge | NeoForge |
+| --- | --- | --- | --- |
+| 26.3 | [fabric-26.3](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-26.3) | [forge-26.3](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-26.3) | **neoforge-26.3** (this one) |
+| 26.2 | [fabric-26.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-26.2) | [forge-26.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-26.2) | [neoforge-26.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-26.2) |
+| 26.1.2 | [fabric-26.1.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-26.1.2) | [forge-26.1.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-26.1.2) | [neoforge-26.1.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-26.1.2) |
+| 1.21.11 | [fabric-1.21.11](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.11) | [forge-1.21.11](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.11) | [neoforge-1.21.11](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.11) |
+| 1.21.10 | [fabric-1.21.10](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.10) | [forge-1.21.10](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.10) | [neoforge-1.21.10](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.10) |
+| 1.21.8 | [fabric-1.21.8](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.8) | [forge-1.21.8](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.8) | [neoforge-1.21.8](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.8) |
+| 1.21.5 | [fabric-1.21.5](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.5) | [forge-1.21.5](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.5) | [neoforge-1.21.5](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.5) |
+| 1.21.4 | [fabric-1.21.4](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.4) | [forge-1.21.4](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.4) | [neoforge-1.21.4](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.4) |
+| 1.21.3 | [fabric-1.21.3](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.3) | [forge-1.21.3](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.3) | [neoforge-1.21.3](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.3) |
+| 1.21.1 | [fabric-1.21.1](https://github.com/HamdanProfessional/afterburner-optimization/tree/fabric-1.21.1) | [forge-1.21.1](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.21.1) | [neoforge-1.21.1](https://github.com/HamdanProfessional/afterburner-optimization/tree/neoforge-1.21.1) |
+| 1.12.2 |  | [forge-1.12.2](https://github.com/HamdanProfessional/afterburner-optimization/tree/forge-1.12.2) |  |
 
 ## Credits
 
