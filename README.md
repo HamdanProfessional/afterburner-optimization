@@ -4,7 +4,7 @@ A performance mod for Minecraft: chunk rendering, lighting, world generation, se
 
 This branch is Afterburner 0.2.3 for Minecraft 1.21.4 on Fabric. Each Minecraft version and loader has its own branch; see *Versions* below.
 
-Download: [Modrinth](https://modrinth.com/mod/afterburner-optimized)
+Download: [Modrinth](https://modrinth.com/mod/afterburner)
 
 ## Building
 
