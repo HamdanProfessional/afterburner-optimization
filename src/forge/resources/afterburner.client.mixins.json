@@ -1,0 +1,34 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.afterburner.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"plugin": "com.afterburner.AfterburnerMixinPlugin",
+	"client": [
+		"MinecraftMixin",
+		"UnfocusedFpsMixin",
+		"VideoSettingsMixin",
+		"WorkerPriorityMixin",
+		"network.ChunkLinkLevelMixin",
+		"network.ChunkLinkReceiveMixin",
+		"network.ClickNowKeyMixin",
+		"network.ClickNowMixin",
+		"particle.ParticleAccessor",
+		"perf.FpsTargetCloudsMixin",
+		"render.AnimatedResultsMixin",
+		"render.AnimatedSpriteMixin",
+		"render.BiomeBlendMixin",
+		"render.BlockEntityOcclusionMixin",
+		"render.BufferBuilderAccessor",
+		"render.EntityOcclusionMixin",
+		"render.LeafCullingMixin",
+		"render.OcclusionSectionMixin",
+		"render.SectionToNodeMapAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

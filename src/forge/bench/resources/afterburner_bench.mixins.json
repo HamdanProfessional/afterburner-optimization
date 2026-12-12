@@ -1,0 +1,24 @@
+{
+	"required": true,
+	"package": "com.afterburner.bench.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"LightStatsMixin"
+	],
+	"client": [
+		"client.BenchFrameMixin",
+		"client.BenchKeyboardMixin",
+		"client.BenchMouseMixin",
+		"client.BuildTimeMixin",
+		"client.FrameSectionsMixin",
+		"client.GpuTimerFrameGraphMixin",
+		"client.GpuTimerTerrainMixin",
+		"client.VisibilityTimeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
