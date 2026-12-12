@@ -1,0 +1,30 @@
+package com.afterburner.client;
+
+import com.afterburner.Platform;
+import com.afterburner.client.gui.SettingsScreen;
+
+import java.util.List;
+
+public final class Addons {
+	private static final List<AfterburnerAddon> ALL = List.copyOf(Platform.services(AfterburnerAddon.class));
+
+	private Addons() {
+	}
+
+	public static boolean shaderPackActive() {
+		for (AfterburnerAddon addon : ALL) {
+			if (addon.shaderPackActive()) return true;
+		}
+		return false;
+	}
+
+	public static int farTerrainChunks() {
+		int chunks = 0;
+		for (AfterburnerAddon addon : ALL) chunks = Math.max(chunks, addon.farTerrainChunks());
+		return chunks;
+	}
+
+	public static void addSettings(SettingsScreen.Rows rows) {
+		for (AfterburnerAddon addon : ALL) addon.addSettings(rows);
+	}
+}

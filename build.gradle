@@ -1,0 +1,247 @@
+plugins {
+	id 'eclipse'
+	id 'idea'
+	id 'maven-publish'
+	id 'net.minecraftforge.gradle' version '[6.0.47,6.2)'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+	archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+	main {
+		java.setSrcDirs(['src/forge/java'])
+		resources.setSrcDirs(['src/forge/resources'])
+	}
+	bench {
+		java.setSrcDirs(['src/forge/bench/java'])
+		resources.setSrcDirs(['src/forge/bench/resources'])
+	}
+}
+
+sourceSets.bench {
+	compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+}
+
+minecraft {
+	mappings channel: mapping_channel, version: mapping_version
+
+	reobf = false
+
+	copyIdeResources = true
+
+	accessTransformer = file('src/forge/dev-accesstransformer.cfg')
+
+	runs {
+		configureEach {
+			workingDirectory project.file('run')
+
+			for (config in ['afterburner.mixins.json', 'afterburner.client.mixins.json', 'afterburner_labs.mixins.json']) {
+				args '--mixin.config', config
+			}
+
+			property 'forge.logging.console.level', 'debug'
+			property 'eventbus.api.strictRuntimeChecks', 'true'
+			if (project.hasProperty('mixinAudit')) property 'afterburner.mixinAudit', 'true'
+			if (project.hasProperty('clientVmArgs')) jvmArgs(project.property('clientVmArgs').toString().split(' '))
+			if (project.hasProperty('clientArgs')) args(project.property('clientArgs').toString().split(' '))
+		}
+
+		client {
+			property 'forge.enabledGameTestNamespaces', mod_id
+		}
+
+		server {
+			property 'forge.enabledGameTestNamespaces', mod_id
+			args '--nogui'
+		}
+
+		compatClient {
+			parent runs.client
+			workingDirectory project.file('run-forge-compat')
+		}
+
+		geckoClient {
+			parent runs.client
+			workingDirectory project.file('run-gecko')
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'Forge'
+		url = 'https://maven.minecraftforge.net'
+	}
+	maven {
+		name = 'Minecraft libraries'
+		url = 'https://libraries.minecraft.net'
+	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Sponge'
+				url = 'https://repo.spongepowered.org/repository/maven-public'
+			}
+		}
+		filter {
+			includeGroupAndSubgroups('org.spongepowered')
+		}
+	}
+}
+
+jarJar.enable()
+tasks.named('jarJar') {
+	archiveClassifier = ''
+	def licenseName = "LICENSE_${mod_id}"
+	from('LICENSE') {
+		rename { licenseName }
+	}
+}
+tasks.named('jar') { archiveClassifier = 'slim' }
+tasks.named('build') { dependsOn 'jarJar' }
+
+dependencies {
+	minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+	implementation(jarJar("io.github.llamalad7:mixinextras-forge:${mixinextras_version}")) {
+		jarJar.ranged(it, "[${mixinextras_version},)")
+	}
+	compileOnly "org.jspecify:jspecify:1.0.0"
+	implementation(jarJar("org.tukaani:xz:1.10")) {
+		jarJar.ranged(it, "[1.10,1.11)")
+	}
+}
+
+def modProperties = [
+		minecraft_version      : minecraft_version, minecraft_version_range: minecraft_version_range,
+		forge_version          : forge_version, forge_version_range: forge_version_range,
+		loader_version_range   : loader_version_range,
+		mod_id                 : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+		mod_authors            : mod_authors, mod_description: mod_description,
+]
+
+tasks.named('processResources', ProcessResources) {
+	inputs.properties modProperties
+
+	filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+		expand modProperties + [project: project]
+	}
+}
+
+tasks.named('processBenchResources', ProcessResources) {
+	inputs.properties modProperties
+
+	filesMatching(['META-INF/mods.toml']) {
+		expand modProperties + [project: project]
+	}
+}
+
+tasks.named('jar', Jar) {
+	def licenseName = "LICENSE_${mod_id}"
+	from('LICENSE') {
+		rename { licenseName }
+	}
+	manifest {
+		attributes([
+				'Specification-Title'   : mod_id,
+				'Specification-Vendor'  : mod_authors,
+				'Specification-Version' : '1',
+				'Implementation-Title'  : project.name,
+				'Implementation-Version': project.jar.archiveVersion,
+				'Implementation-Vendor' : mod_authors,
+				'MixinConfigs'          : 'afterburner.mixins.json,afterburner.client.mixins.json,afterburner_labs.mixins.json'
+		])
+	}
+}
+
+def benchJar = tasks.register('benchJar', Jar) {
+	from sourceSets.bench.output
+	archiveBaseName = 'afterburner_bench'
+	destinationDirectory = layout.buildDirectory.dir('bench')
+	manifest {
+		attributes(['MixinConfigs': 'afterburner_bench.mixins.json'])
+	}
+}
+tasks.named('build') {
+	dependsOn benchJar
+}
+
+def copyBench = tasks.register('copyBenchToRunMods', Copy) {
+	dependsOn benchJar
+	from benchJar.flatMap { it.archiveFile }
+	into layout.projectDirectory.dir('run/mods')
+}
+tasks.matching { it.name == 'runClient' }.configureEach {
+	dependsOn copyBench
+}
+
+tasks.register('writeDevAccessTransformer') {
+	doLast {
+		def tsrg = fileTree(layout.buildDirectory.dir('fg_cache/de/oceanlabs/mcp/mcp_config')).matching { include '**/srg_to_official_*.tsrg' }.singleFile
+		def fields = [:], methods = [:]
+		String owner = null
+		tsrg.eachLine { line ->
+			if (line.startsWith('tsrg2') || line.startsWith('\t\t')) return
+			def parts = line.trim().split(' ')
+			if (!line.startsWith('\t')) owner = parts[0].replace('/', '.')
+			else if (parts.length == 2) fields["$owner ${parts[1]}"] = parts[0]
+			else if (parts.length == 3) methods["$owner ${parts[2]}${parts[1]}"] = parts[0]
+		}
+		def lines = file('src/forge/resources/META-INF/accesstransformer.cfg').readLines().collect { line ->
+			def parts = line.trim().split(' ')
+			if (parts.length < 3 || parts[2].startsWith('<init>')) return line
+			def key = "${parts[1]} ${parts[2]}"
+			def srg = parts[2].contains('(') ? methods[key]?.with { it + parts[2].substring(parts[2].indexOf('(')) } : fields[key]
+			if (srg == null) throw new GradleException("No SRG name for $key")
+			"${parts[0]} ${parts[1]} $srg"
+		}
+		file('src/forge/dev-accesstransformer.cfg').text = lines.join('\n') + '\n'
+	}
+}
+
+tasks.register('writeCompileClasspath') {
+	doLast {
+		def out = layout.buildDirectory.file('forge-classpath.txt').get().asFile
+		out.parentFile.mkdirs()
+		out.text = sourceSets.main.compileClasspath.asPath
+	}
+}
+
+publishing {
+	publications {
+		register('mavenJava', MavenPublication) {
+			artifact jar
+		}
+	}
+	repositories {
+		maven {
+			url "file://${project.projectDir}/mcmodsrepo"
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+idea.module { downloadJavadoc = downloadSources = true }
+
+eclipse {
+	synchronizationTasks 'genEclipseRuns'
+}
+
+sourceSets.each {
+	def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+	it.output.resourcesDir = dir
+	it.java.destinationDirectory = dir
+}
