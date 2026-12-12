@@ -1,0 +1,37 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.afterburner.labs.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"plugin": "com.afterburner.labs.LabsMixinPlugin",
+	"client": [
+		"lod.LodFogMixin",
+		"lod.LodGameRendererMixin",
+		"lod.LodLevelRendererMixin",
+		"lod.LodMinecraftMixin",
+		"lod.LodSectionMixin",
+		"lod.SpriteContentsAccessor",
+		"lod.TextureAtlasAccessor",
+		"render.RenderTargetAccessor",
+		"render.RenderTargetBindMixin",
+		"render.WorldScaleMixin",
+		"shader.GlContextVersionMixin",
+		"shader.GameRendererAccessor",
+		"shader.ItemInHandRendererAccessor",
+		"shader.LevelRendererAccessor",
+		"shader.PackGameRendererMixin",
+		"shader.PackGlStateMixin",
+		"shader.PackHandMixin",
+		"shader.PackLevelRendererMixin",
+		"shader.PackMinecraftMixin",
+		"shader.PackShaderMixin",
+		"shader.ShaderInstanceAccessor",
+		"shader.SkyStageMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
