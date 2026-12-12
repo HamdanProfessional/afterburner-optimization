@@ -1,0 +1,37 @@
+{
+	"required": true,
+	"package": "com.afterburner.bench.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"LightStatsMixin",
+		"RsTraceLevelMixin",
+		"RsTraceServerMixin",
+		"RsTraceStateMixin",
+		"RsTraceTicksMixin"
+	],
+	"client": [
+		"client.BenchFrameMixin",
+		"client.BenchKeyboardMixin",
+		"client.BenchMouseMixin",
+		"client.BuildCountMixin",
+		"client.BuildLogMixin",
+		"client.BuildTimeMixin",
+		"client.FrameSectionsMixin",
+		"client.FrameWaitsMixin",
+		"client.GpuBufferFreeMixin",
+		"client.GpuMemoryMixin",
+		"client.GpuTextureFreeMixin",
+		"client.GpuTimerFrameGraphMixin",
+		"client.GpuTimerGameRendererMixin",
+		"client.GpuTimerMinecraftMixin",
+		"client.GpuTimerTerrainMixin",
+		"client.PacketSendProbeMixin",
+		"client.VisibilityTimeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

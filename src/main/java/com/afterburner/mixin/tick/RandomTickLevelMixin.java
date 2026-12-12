@@ -1,0 +1,45 @@
+package com.afterburner.mixin.tick;
+
+import com.afterburner.MixinFailures;
+import com.afterburner.Features;
+import com.afterburner.tick.TickingSections;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(ServerLevel.class)
+public abstract class RandomTickLevelMixin implements TickingSections.Quiet {
+	@Unique
+	private @Nullable LevelChunkSection afterburner$quiet;
+
+	@ModifyExpressionValue(method = "tickChunk",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunk;getSections()[Lnet/minecraft/world/level/chunk/LevelChunkSection;"))
+	private LevelChunkSection[] afterburner$tickingSections(LevelChunkSection[] sections, @Local(argsOnly = true) LevelChunk chunk) {
+		if (MixinFailures.failed(Features.FAST_CHUNK_TICKS)) return sections;
+		return TickingSections.pick(sections, chunk);
+	}
+
+	@ModifyExpressionValue(method = "tickChunk",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;"))
+	private FluidState afterburner$fluidOfRandomBlock(FluidState fluid, @Local LevelChunkSection section) {
+		if (MixinFailures.failed(Features.FAST_CHUNK_TICKS)) return fluid;
+		if (section.isRandomlyTickingFluids()) return fluid;
+		if (TickingSections.CHECK) TickingSections.checkNoTickingFluid(fluid.isRandomlyTicking());
+		return Fluids.EMPTY.defaultFluidState();
+	}
+
+	@Override
+	public LevelChunkSection afterburner$quietSection() {
+		LevelChunkSection quiet = afterburner$quiet;
+		if (quiet == null) afterburner$quiet = quiet = new LevelChunkSection(((ServerLevel) (Object) this).palettedContainerFactory());
+		return quiet;
+	}
+}
