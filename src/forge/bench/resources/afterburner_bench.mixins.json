@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "com.afterburner.bench.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"LightStatsMixin",
+		"RsTraceLevelMixin",
+		"RsTraceServerMixin",
+		"RsTraceStateMixin",
+		"RsTraceTicksMixin"
+	],
+	"client": [
+		"client.BenchFrameMixin",
+		"client.BenchKeyboardMixin",
+		"client.BenchMouseMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
