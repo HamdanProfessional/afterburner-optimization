@@ -1,0 +1,35 @@
+package com.afterburner.mixin.network;
+
+import com.afterburner.network.PackedChunks;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+
+@Mixin(ClientboundLevelChunkWithLightPacket.class)
+public abstract class PackedChunkFieldsMixin implements PackedChunks.Packable {
+	@Unique
+	private volatile boolean afterburner$shared;
+	@Unique
+	private volatile PackedChunks.@Nullable Packed afterburner$packed;
+
+	@Override
+	public boolean afterburner$shared() {
+		return afterburner$shared;
+	}
+
+	@Override
+	public void afterburner$markShared() {
+		afterburner$shared = true;
+	}
+
+	@Override
+	public PackedChunks.@Nullable Packed afterburner$packed() {
+		return afterburner$packed;
+	}
+
+	@Override
+	public void afterburner$keepPacked(PackedChunks.Packed packed) {
+		afterburner$packed = packed;
+	}
+}
