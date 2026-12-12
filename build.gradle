@@ -1,0 +1,163 @@
+plugins {
+	id 'java'
+	id 'eclipse'
+	id 'idea'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
+	id 'net.minecraftforge.jarjar' version '0.2.3'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+	archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+def labs = providers.gradleProperty('afterburner_labs').getOrElse('true').toBoolean()
+def mixinConfigs = ['afterburner.mixins.json', 'afterburner.client.mixins.json'] + (labs ? ['afterburner_labs.mixins.json'] : [])
+
+sourceSets {
+	main {
+		java.setSrcDirs(['src/forge/java'])
+		resources.setSrcDirs(['src/forge/resources'])
+	}
+	bench {
+		java.setSrcDirs(['src/forge/bench/java'])
+		resources.setSrcDirs(['src/forge/bench/resources'])
+	}
+}
+if (!labs) {
+	sourceSets.main.java.exclude('com/afterburner/labs/**')
+	sourceSets.main.resources.exclude('afterburner_labs.mixins.json', 'META-INF/services/com.afterburner.client.AfterburnerAddon')
+	sourceSets.bench.java.exclude('com/afterburner/bench/FarLandCommand.java')
+}
+
+sourceSets.bench {
+	compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+}
+
+minecraft {
+	accessTransformers = files('src/forge/resources/META-INF/accesstransformer.cfg')
+
+	runs {
+		configureEach {
+			workingDir.convention layout.projectDirectory.dir('run')
+
+			for (config in mixinConfigs) {
+				args "--mixin.config=${config}"
+			}
+
+			systemProperty 'forge.logging.console.level', 'debug'
+			systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+			if (project.hasProperty('mixinAudit')) systemProperty 'afterburner.mixinAudit', 'true'
+			if (project.hasProperty('clientVmArgs')) jvmArgs(project.property('clientVmArgs').toString().split(' '))
+			if (project.hasProperty('clientArgs')) args(project.property('clientArgs').toString().split(' '))
+		}
+
+		register('client')
+
+		register('compatClient') {
+			workingDir = layout.projectDirectory.dir('run-forge-compat')
+		}
+
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+jarJar.register()
+tasks.named('jarJar') { archiveClassifier = '' }
+tasks.named('jar') { archiveClassifier = 'slim' }
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+	annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+	compileOnly annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}")
+	compileOnly "org.jspecify:jspecify:1.0.0"
+	implementation "org.tukaani:xz:1.10"
+	jarJar "org.tukaani:xz:1.10"
+}
+
+def modProperties = [
+		minecraft_version      : minecraft_version, minecraft_version_range: minecraft_version_range,
+		forge_version          : forge_version, forge_version_range: forge_version_range,
+		loader_version_range   : loader_version_range,
+		mod_id                 : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+		mod_authors            : mod_authors, mod_description: mod_description,
+]
+
+tasks.named('processResources', ProcessResources) {
+	inputs.properties modProperties
+
+	filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+		expand modProperties
+	}
+}
+
+tasks.named('processBenchResources', ProcessResources) {
+	inputs.properties modProperties
+
+	filesMatching(['META-INF/mods.toml']) {
+		expand modProperties
+	}
+}
+
+tasks.named('jar', Jar) {
+	manifest {
+		attributes([
+				'Specification-Title'   : mod_id,
+				'Specification-Vendor'  : mod_authors,
+				'Specification-Version' : '1',
+				'Implementation-Title'  : project.name,
+				'Implementation-Version': mod_version,
+				'Implementation-Vendor' : mod_authors,
+				'MixinConfigs'          : mixinConfigs.join(',')
+		])
+	}
+	def licenseName = "LICENSE_${mod_id}"
+	from('LICENSE') {
+		rename { licenseName }
+	}
+}
+
+def benchJar = tasks.register('benchJar', Jar) {
+	from sourceSets.bench.output
+	archiveBaseName = 'afterburner_bench'
+	destinationDirectory = layout.buildDirectory.dir('bench')
+	manifest {
+		attributes(['MixinConfigs': 'afterburner_bench.mixins.json'])
+	}
+}
+def bench = providers.gradleProperty('afterburner_bench').getOrElse('true').toBoolean()
+if (bench) {
+	tasks.named('build') {
+		dependsOn benchJar
+	}
+}
+
+def copyBench = tasks.register('copyBenchToRunMods', Copy) {
+	dependsOn benchJar
+	from benchJar.flatMap { it.archiveFile }
+	into layout.projectDirectory.dir('run/mods')
+}
+if (bench) {
+	tasks.matching { it.name == 'runClient' }.configureEach {
+		dependsOn copyBench
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.compilerArgs += ['-Xmaxerrs', '2000']
+}
