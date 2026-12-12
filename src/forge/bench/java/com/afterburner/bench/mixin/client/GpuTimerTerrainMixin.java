@@ -1,0 +1,23 @@
+package com.afterburner.bench.mixin.client;
+
+import com.afterburner.bench.client.GpuTimers;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+import com.mojang.blaze3d.textures.GpuSampler;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(ChunkSectionsToRender.class)
+public class GpuTimerTerrainMixin {
+	@Inject(method = "renderGroup", at = @At("HEAD"))
+	private void afterburner$before(ChunkSectionLayerGroup group, GpuSampler sampler, CallbackInfo ci) {
+		GpuTimers.mark("terrain " + group.name().toLowerCase());
+	}
+
+	@Inject(method = "renderGroup", at = @At("RETURN"))
+	private void afterburner$after(ChunkSectionLayerGroup group, GpuSampler sampler, CallbackInfo ci) {
+		GpuTimers.mark("pass main, not terrain");
+	}
+}
