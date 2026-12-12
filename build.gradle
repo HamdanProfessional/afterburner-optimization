@@ -1,0 +1,102 @@
+import com.gtnewhorizons.retrofuturagradle.mcp.InjectTagsTask
+
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.6'
+}
+
+version = mod_version
+group = 'com.afterburner'
+
+def withDevHooks = project.hasProperty('withDevHooks')
+
+base {
+    archivesName = withDevHooks ? 'afterburner-devhooks' : 'afterburner'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+def coremod = 'com.afterburner.core.AfterburnerCore'
+
+minecraft {
+    mcVersion = '1.12.2'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '39'
+    useDependencyAccessTransformers = true
+    username = 'Dev'
+    injectedTags.put('VERSION', project.version)
+    extraRunJvmArguments.addAll('-Dfml.coreMods.load=' + coremod, '-Dmixin.checks.interfaces=true')
+}
+
+sourceSets {
+    dev {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+tasks.named('runClient', JavaExec).configure {
+    classpath(sourceSets.dev.output)
+    if (project.hasProperty('abArgs')) jvmArgs(project.property('abArgs').toString().trim().split(/\s+/))
+}
+
+tasks.named('runServer', JavaExec).configure {
+    classpath(sourceSets.dev.output)
+    args('nogui')
+    if (project.hasProperty('abArgs')) jvmArgs(project.property('abArgs').toString().trim().split(/\s+/))
+}
+
+tasks.named('injectTags', InjectTagsTask).configure {
+    outputClassName = 'com.afterburner.Tags'
+}
+
+repositories {
+    maven {
+        name = 'CleanroomMC Maven'
+        url = 'https://maven.cleanroommc.com'
+    }
+}
+
+dependencies {
+    String mixin = modUtils.enableMixins('zone.rong:mixinbooter:11.18', 'mixins.afterburner.refmap.json')
+    implementation(mixin) {
+        transitive = false
+    }
+    annotationProcessor mixin
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        showStandardStreams = true
+        exceptionFormat = 'full'
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') {
+        expand('version': project.version)
+    }
+}
+
+jar {
+    if (withDevHooks) from(sourceSets.dev.output)
+    manifest {
+        attributes(
+                'FMLCorePlugin': coremod,
+                'FMLCorePluginContainsFMLMod': 'true',
+                'ForceLoadAsMod': 'true'
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,11 @@
+[
+	{
+		"modid": "afterburner",
+		"name": "Afterburner",
+		"description": "Makes Minecraft run better on old PCs.",
+		"version": "${version}",
+		"mcversion": "1.12.2",
+		"authorList": ["Hamdan"],
+		"dependencies": ["mixinbooter"]
+	}
+]
