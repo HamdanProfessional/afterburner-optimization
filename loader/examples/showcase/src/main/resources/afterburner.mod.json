@@ -1,0 +1,10 @@
+{
+  "id": "showcase",
+  "name": "Afterburner Showcase",
+  "version": "1.0.0",
+  "description": "Hot content tour: ruby ore, tools, armor, a crusher machine, a fluid, an effect, enchantments, advancements, loot, weather and tick rate controls, HUD and menus.",
+  "author": "Afterburner",
+  "entrypoint": "com.afterburner.examples.showcase.ShowcaseHotMod",
+  "requires": [],
+  "side": "both"
+}

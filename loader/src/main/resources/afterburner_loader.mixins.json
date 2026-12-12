@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.afterburner.loader.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LegacyCriterionListenersMixin",
+    "ArgumentTypeInfosMixin",
+    "PathPackResourcesMixin",
+    "RegistryDataLoaderMixin",
+    "BlockShapesMixin",
+    "LegacyToolTablesMixin",
+    "LegacyBoatItemMixin",
+    "LegacySpawnEggItemMixin",
+    "SynchedEntityDataBuilderMixin",
+    "SynchedEntityDataMixin",
+    "WorldLoaderMixin"
+  ],
+  "client": [
+    "ClientDisconnectScreenMixin",
+    "ClientLoginMixin",
+    "LegacyBlockEntityCaptureMixin",
+    "LegacyBlockEntityRenderStateMixin",
+    "LegacyEntityRendererCaptureMixin",
+    "LegacyEntityRenderStateMixin",
+    "ItemModelAtlasMixin",
+    "SpriteTransparencyMixin",
+    "OffThreadGlyphMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

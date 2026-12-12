@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="MIT"
+
+[[mods]]
+modId="afterburner_loader"
+version="0.4.3"
+displayName="Afterburner Loader"
+displayURL="https://modrinth.com/mod/afterburner-optimized"
+authors="Hamdan"
+
+description='''Loads hot mods and regular Forge mods into a running game, and installs mods from Modrinth. Ships inside Afterburner.'''
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.afterburner_loader]] #recommended
+    modId="forge"
+    mandatory=true
+    versionRange="[66,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.afterburner_loader]] #recommended
+    modId="minecraft"
+    mandatory=true
+    versionRange="[26.3,26.4)"
+    ordering="NONE"
+    side="BOTH"

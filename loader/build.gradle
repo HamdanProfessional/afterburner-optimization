@@ -1,0 +1,117 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+version = '0.4.3'
+group = 'com.afterburner.loader'
+
+base {
+    archivesName = 'afterburner-loader'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+sourceSets {
+    exampleHotmod {
+        java.srcDir 'examples/announcer/src/main/java'
+        resources.srcDir 'examples/announcer/src/main/resources'
+    }
+    showcaseHotmod {
+        java.srcDir 'examples/showcase/src/main/java'
+        resources.srcDir 'examples/showcase/src/main/resources'
+    }
+}
+sourceSets.exampleHotmod.compileClasspath += sourceSets.main.output + configurations.compileClasspath
+sourceSets.showcaseHotmod.compileClasspath += sourceSets.main.output + configurations.compileClasspath
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+
+            if (project.hasProperty('strictEvents')) {
+                systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+            }
+            systemProperty 'forge.enabledGameTestNamespaces', 'afterburner_loader'
+            args '--mixin.config', 'afterburner_loader.mixins.json'
+        }
+
+        register('client') {
+            if (project.hasProperty('clientRunDir')) {
+                workingDir = layout.projectDirectory.dir(project.property('clientRunDir').toString())
+            }
+            if (project.hasProperty('quickPlay')) {
+                args '--quickPlayMultiplayer', project.property('quickPlay').toString()
+            }
+            if (project.hasProperty('quickPlayWorld')) {
+                args '--quickPlaySingleplayer', project.property('quickPlayWorld').toString()
+            }
+        }
+
+        register('server') {
+            args '--nogui'
+        }
+
+        register('gameTestServer')
+
+        register('data') {
+            workingDir = layout.projectDirectory.dir('run-data')
+
+            args '--mod', 'afterburner_loader', '--all', '--output', layout.projectDirectory.dir('src/generated/resources'), '--existing', layout.projectDirectory.dir('src/main/resources')
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.9')
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes('MixinConfigs': 'afterburner_loader.mixins.json')
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('exampleHotmodJar', Jar) {
+    group = 'build'
+    description = 'Builds the Announcer example hot mod'
+    from sourceSets.exampleHotmod.output
+    archiveFileName = 'announcer-1.0.0.jar'
+    destinationDirectory = layout.buildDirectory.dir('hotmods')
+}
+
+tasks.register('showcaseHotmodJar', Jar) {
+    group = 'build'
+    description = 'Builds the Showcase example hot mod'
+    from sourceSets.showcaseHotmod.output
+    archiveFileName = 'showcase-1.0.0.jar'
+    destinationDirectory = layout.buildDirectory.dir('hotmods')
+}
+
+tasks.register('installExampleHotmod', Copy) {
+    group = 'afterburner'
+    description = 'Copies the example hot mods into run/mods for a dev run'
+    from tasks.named('exampleHotmodJar'), tasks.named('showcaseHotmodJar')
+    into layout.projectDirectory.dir('run/mods')
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('exampleHotmodJar'), tasks.named('showcaseHotmodJar')
+}

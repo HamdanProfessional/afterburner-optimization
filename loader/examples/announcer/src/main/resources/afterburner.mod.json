@@ -1,0 +1,10 @@
+{
+  "id": "announcer",
+  "name": "Announcer",
+  "version": "1.0.0",
+  "description": "Example Afterburner hot mod. Adds /announce and greets joining players.",
+  "author": "Afterburner",
+  "entrypoint": "com.afterburner.examples.announcer.AnnouncerHotMod",
+  "requires": [],
+  "side": "both"
+}
