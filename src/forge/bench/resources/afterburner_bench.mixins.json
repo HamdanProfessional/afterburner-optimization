@@ -1,0 +1,31 @@
+{
+	"required": true,
+	"package": "com.afterburner.bench.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"LightStatsMixin"
+	],
+	"client": [
+		"client.BenchFrameMixin",
+		"client.BenchKeyboardMixin",
+		"client.BenchMouseMixin",
+		"client.BuildCountMixin",
+		"client.BuildLogBlockMixin",
+		"client.BuildLogMixin",
+		"client.BuildTimeMixin",
+		"client.FrameSectionsMixin",
+		"client.FrameWaitsMixin",
+		"client.GpuTimerGameRendererMixin",
+		"client.GpuTimerLevelMixin",
+		"client.GpuTimerMinecraftMixin",
+		"client.GpuTimerTerrainMixin",
+		"client.VertexBufferAccessor",
+		"client.VisibilityTimeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
