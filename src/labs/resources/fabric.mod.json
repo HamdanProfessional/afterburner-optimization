@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "afterburner_labs",
+	"version": "${version}",
+	"name": "Afterburner Labs",
+	"description": "Afterburner's experimental parts. On this game version only the far land worldgen check is in; the shader pack loader, upscaling and far terrain drawing are not ported yet.",
+	"authors": [
+		"Hamdan"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.afterburner.labs.Labs"
+		],
+		"afterburner": [
+			"com.afterburner.labs.LabsAddon"
+		]
+	},
+	"depends": {
+		"afterburner": "*",
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-lifecycle-events-v1": "*",
+		"fabric-command-api-v2": "*"
+	}
+}
