@@ -1,0 +1,190 @@
+plugins {
+	id 'java-library'
+	id 'idea'
+	id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+	archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+	main {
+		java.setSrcDirs(['src/forge/java'])
+		resources.setSrcDirs(['src/forge/resources'])
+	}
+	bench {
+		java.setSrcDirs(['src/forge/bench/java'])
+		resources.setSrcDirs(['src/forge/bench/resources'])
+	}
+}
+
+sourceSets.bench {
+	compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+}
+
+neoForge {
+	version = neo_version
+
+	accessTransformers.from('src/forge/resources/META-INF/accesstransformer.cfg')
+	validateAccessTransformers = true
+
+	runs {
+		client {
+			client()
+			gameDirectory = project.file('run')
+			if (project.hasProperty('mixinAudit')) {
+				systemProperty 'afterburner.mixinAudit', 'true'
+				systemProperty 'afterburner.mixinAuditExit', 'true'
+			}
+			if (project.hasProperty('quickPlay')) {
+				programArgument '--quickPlaySingleplayer'
+				programArgument project.property('quickPlay').toString()
+			}
+			if (project.hasProperty('runJvm')) project.property('runJvm').toString().split(' ').each { jvmArgument it }
+			if (project.hasProperty('clientVmArgs')) project.property('clientVmArgs').toString().split(' ').each { jvmArgument it }
+			if (project.hasProperty('clientArgs')) project.property('clientArgs').toString().split(' ').each { programArgument it }
+		}
+
+		server {
+			server()
+			gameDirectory = project.file('run')
+			programArgument '--nogui'
+			if (project.hasProperty('mixinAudit')) systemProperty 'afterburner.mixinAudit', 'true'
+		}
+
+		gameTest {
+			type = 'gameTestServer'
+			gameDirectory = project.file('run-gametest')
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'create'
+			if (project.hasProperty('runJvm')) project.property('runJvm').toString().split(' ').each { jvmArgument it }
+		}
+
+		createServer {
+			server()
+			gameDirectory = project.file('run-create')
+			programArgument '--nogui'
+			if (project.hasProperty('runJvm')) project.property('runJvm').toString().split(' ').each { jvmArgument it }
+		}
+
+		compatClient {
+			client()
+			gameDirectory = project.file('run-forge-compat')
+		}
+
+		aeroClient {
+			client()
+			gameDirectory = project.file('run-aero')
+			if (project.hasProperty('clientVmArgs')) project.property('clientVmArgs').toString().split(' ').each { jvmArgument it }
+			if (project.hasProperty('clientArgs')) project.property('clientArgs').toString().split(' ').each { programArgument it }
+		}
+
+		geckoClient {
+			client()
+			gameDirectory = project.file('run-gecko')
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'Minecraft libraries'
+		url = 'https://libraries.minecraft.net'
+	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Sponge'
+				url = 'https://repo.spongepowered.org/repository/maven-public'
+			}
+		}
+		filter {
+			includeGroupAndSubgroups('org.spongepowered')
+		}
+	}
+}
+
+dependencies {
+	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+	compileOnly "org.jspecify:jspecify:1.0.0"
+	implementation "org.tukaani:xz:1.10"
+	jarJar("org.tukaani:xz:[1.10,1.11)")
+}
+
+def modProperties = [
+		minecraft_version      : minecraft_version, minecraft_version_range: minecraft_version_range,
+		neo_version            : neo_version, neo_version_range: neo_version_range,
+		loader_version_range   : loader_version_range,
+		mod_id                 : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+		mod_authors            : mod_authors, mod_description: mod_description,
+]
+
+tasks.named('processResources', ProcessResources) {
+	inputs.properties modProperties
+
+	filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+		expand modProperties + [project: project]
+	}
+}
+
+tasks.named('processBenchResources', ProcessResources) {
+	inputs.properties modProperties
+
+	filesMatching(['META-INF/neoforge.mods.toml']) {
+		expand modProperties + [project: project]
+	}
+}
+
+tasks.named('jar', Jar) {
+	def licenseName = "LICENSE_${mod_id}"
+	from('LICENSE') {
+		rename { licenseName }
+	}
+	manifest {
+		attributes([
+				'Specification-Title'   : mod_id,
+				'Specification-Vendor'  : mod_authors,
+				'Specification-Version' : '1',
+				'Implementation-Title'  : project.name,
+				'Implementation-Version': project.jar.archiveVersion,
+				'Implementation-Vendor' : mod_authors
+		])
+	}
+}
+
+def benchJar = tasks.register('benchJar', Jar) {
+	from sourceSets.bench.output
+	archiveBaseName = 'afterburner_bench'
+	destinationDirectory = layout.buildDirectory.dir('bench')
+}
+tasks.named('build') {
+	dependsOn benchJar
+}
+
+def copyBench = tasks.register('copyBenchToRunMods', Copy) {
+	dependsOn benchJar
+	from benchJar.flatMap { it.archiveFile }
+	into layout.projectDirectory.dir('run/mods')
+}
+tasks.matching { it.name == 'runClient' }.configureEach {
+	dependsOn copyBench
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+idea.module { downloadJavadoc = downloadSources = true }
